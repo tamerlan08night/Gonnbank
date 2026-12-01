@@ -1,0 +1,14 @@
+﻿{
+  "name": "brukerstotte",
+  "version": "1.0.0",
+  "description": "Brukerstøttesystem for GrønnBank AS - Ski filial",
+  "main": "app.js",
+  "scripts": {
+    "start": "node app.js"
+  },
+  "dependencies": {
+    "ejs": "^3.1.10",
+    "express": "^4.19.2",
+    "sqlite3": "^5.1.7"
+  }
+}

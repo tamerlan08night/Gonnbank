@@ -1,0 +1,39 @@
+﻿<!DOCTYPE html>
+<html lang="no">
+<head>
+  <meta charset="UTF-8">
+  <title>Rediger sak</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 20px; background: #f9f9f9; }
+    form { background: #fff; padding: 16px; border: 1px solid #ccc; max-width: 500px; }
+    label { display: block; margin-bottom: 8px; font-weight: bold; }
+    input[type="text"], textarea, select { width: 100%; padding: 6px; box-sizing: border-box; }
+    button { padding: 8px 16px; background: #0055cc; color: #fff; border: none;
+             border-radius: 4px; cursor: pointer; }
+    button:hover { background: #003f99; }
+    .back { display: inline-block; margin-top: 12px; }
+  </style>
+</head>
+<body>
+  <h1>Rediger sak #<%= sak.id %></h1>
+
+  <form method="POST" action="/edit/<%= sak.id %>">
+    <label for="title">Tittel</label>
+    <input type="text" id="title" name="title" value="<%= sak.title %>" required>
+
+    <label for="description">Beskrivelse</label>
+    <textarea id="description" name="description" rows="5"><%= sak.description %></textarea>
+
+    <label for="status">Status</label>
+    <select id="status" name="status">
+      <option value="Ny" <%= sak.status === 'Ny' ? 'selected' : '' %>>Ny</option>
+      <option value="Under arbeid" <%= sak.status === 'Under arbeid' ? 'selected' : '' %>>Under arbeid</option>
+      <option value="Lukket" <%= sak.status === 'Lukket' ? 'selected' : '' %>>Lukket</option>
+    </select>
+
+    <button type="submit">Lagre endringer</button>
+  </form>
+
+  <a class="back" href="/">← Tilbake til listen</a>
+</body>
+</html>

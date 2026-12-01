@@ -1,0 +1,10 @@
+﻿# Project exclude paths
+/brukerstotte/node_modules/
+/brukerstotte/node_modules/ejs/ejs.min.js
+/brukerstotte/node_modules/ejs/LICENSE
+/brukerstotte/node_modules/ejs/README.md
+/brukerstotte/node_modules/ejs/usage.txt
+/brukerstotte/node_modules/express/History.md
+/brukerstotte/node_modules/express/LICENSE
+/brukerstotte/node_modules/express/Readme.md
+/brukerstotte/node_modules/sqlite3/

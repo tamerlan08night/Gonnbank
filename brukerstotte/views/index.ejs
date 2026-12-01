@@ -1,0 +1,59 @@
+﻿<!DOCTYPE html>
+<html lang="no">
+<head>
+  <meta charset="UTF-8">
+  <title>Brukerstøtte - Saker</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 20px; background: #f9f9f9; }
+    h1 { color: #222; }
+    table { border-collapse: collapse; width: 100%; background: #fff; }
+    th, td { border: 1px solid #ccc; padding: 8px; text-align: left; }
+    th { background: #eee; }
+    .status-Ny { color: #0055cc; font-weight: bold; }
+    .status-Under-arbeid { color: #cc7700; font-weight: bold; }
+    .status-Lukket { color: #228822; font-weight: bold; }
+    .actions a, .actions button { margin-right: 6px; }
+    .new-link { display: inline-block; margin-bottom: 12px; padding: 8px 12px;
+                background: #0055cc; color: #fff; text-decoration: none; border-radius: 4px; }
+    .new-link:hover { background: #003f99; }
+  </style>
+</head>
+<body>
+  <h1>Saker</h1>
+  <a class="new-link" href="/new">+ Ny sak</a>
+
+  <% if (saker.length === 0) { %>
+    <p>Ingen saker registrert ennå.</p>
+  <% } else { %>
+    <table>
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Tittel</th>
+          <th>Status</th>
+          <th>Opprettet</th>
+          <th>Handling</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% saker.forEach(sak => { %>
+          <tr>
+            <td><%= sak.id %></td>
+            <td><%= sak.title %></td>
+            <td class="status-<%= sak.status.replace(' ', '-') %>"><%= sak.status %></td>
+            <td><%= sak.created_at %></td>
+            <td class="actions">
+              <a href="/edit/<%= sak.id %>">Rediger</a>
+              <% if (sak.status !== 'Lukket') { %>
+                <form method="POST" action="/close/<%= sak.id %>" style="display:inline;">
+                  <button type="submit">Lukk</button>
+                </form>
+              <% } %>
+            </td>
+          </tr>
+        <% }); %>
+      </tbody>
+    </table>
+  <% } %>
+</body>
+</html>
