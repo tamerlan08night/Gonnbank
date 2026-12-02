@@ -1,32 +1,149 @@
-﻿<!DOCTYPE html>
+﻿<!-- views/new.ejs -->
+<!-- HTML-mal for skjemaet der man oppretter en ny sak i myk jadestil -->
+<!DOCTYPE html>
 <html lang="no">
 <head>
+  <!-- Setter tegnsett til UTF-8 slik at norske bokstaver (æ, ø, å) vises riktig -->
   <meta charset="UTF-8">
-  <title>Ny sak</title>
+  <!-- Tittel som vises i fanen i nettleseren -->
+  <title>Ny sak - GrønnBank Brukerstøtte</title>
+  <!-- Myk grønn jadestil med rolige kanter og fokus-effekt på feltene -->
   <style>
-    body { font-family: Arial, sans-serif; margin: 20px; background: #f9f9f9; }
-    form { background: #fff; padding: 16px; border: 1px solid #ccc; max-width: 500px; }
-    label { display: block; margin-bottom: 8px; font-weight: bold; }
-    input[type="text"], textarea { width: 100%; padding: 6px; box-sizing: border-box; }
-    button { padding: 8px 16px; background: #0055cc; color: #fff; border: none;
-             border-radius: 4px; cursor: pointer; }
-    button:hover { background: #003f99; }
-    .back { display: inline-block; margin-top: 12px; }
+    :root {
+      --jade-surface: #ffffff;
+      --jade-border: #cde0d8;
+      --jade-primary: #2e7d67;
+      --jade-hover: #236351;
+      --jade-text: #1f332c;
+      --jade-muted: #5c756c;
+    }
+
+    /* Bakgrunn og skrifttype */
+    body {
+      font-family: "Segoe UI", Arial, sans-serif;
+      margin: 0;
+      padding: 28px;
+      background: linear-gradient(180deg, #eef6f3 0%, #f7faf9 100%);
+      color: var(--jade-text);
+    }
+
+    /* Sentrerer skjemaet på siden */
+    .wrapper {
+      max-width: 540px;
+      margin: 0 auto;
+    }
+
+    /* Overskrift */
+    h1 {
+      margin: 0 0 16px 0;
+      font-size: 24px;
+    }
+
+    /* Hvit kortboks med myk skygge rundt skjemaet */
+    form {
+      background: var(--jade-surface);
+      padding: 22px;
+      border: 1px solid var(--jade-border);
+      border-radius: 14px;
+      box-shadow: 0 8px 24px rgba(31, 51, 44, 0.06);
+    }
+
+    /* Ledetekster over feltene */
+    label {
+      display: block;
+      margin-top: 14px;
+      margin-bottom: 6px;
+      font-weight: 600;
+      font-size: 14px;
+    }
+
+    /* Fjerner toppmarg på den aller første ledeteksten */
+    label:first-child {
+      margin-top: 0;
+    }
+
+    /* Tekstfelt og tekstområde med avrundede hjørner og myk overgang */
+    input[type="text"], textarea {
+      width: 100%;
+      padding: 10px 12px;
+      box-sizing: border-box;
+      border: 1px solid var(--jade-border);
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 14px;
+      color: var(--jade-text);
+      background: #fbfdfc;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+    }
+
+    /* Myk jadegrønn glød når brukeren klikker inn i et felt */
+    input[type="text"]:focus, textarea:focus {
+      outline: none;
+      border-color: var(--jade-primary);
+      background: #ffffff;
+      box-shadow: 0 0 0 3px rgba(46, 125, 103, 0.16);
+    }
+
+    /* Send-knapp i jadegrønt med løfteeffekt */
+    button {
+      margin-top: 18px;
+      padding: 10px 18px;
+      background: var(--jade-primary);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 14px;
+      cursor: pointer;
+      box-shadow: 0 4px 10px rgba(46, 125, 103, 0.2);
+      transition: background 0.2s ease, transform 0.15s ease;
+    }
+
+    button:hover {
+      background: var(--jade-hover);
+      transform: translateY(-1px);
+    }
+
+    /* Tilbake-lenke under skjemaet */
+    .back {
+      display: inline-block;
+      margin-top: 14px;
+      color: var(--jade-primary);
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 14px;
+    }
+
+    .back:hover {
+      text-decoration: underline;
+    }
   </style>
 </head>
 <body>
-  <h1>Ny sak</h1>
+  <div class="wrapper">
+    <!-- Hovedoverskrift på siden -->
+    <h1>Ny sak</h1>
 
-  <form method="POST" action="/new">
-    <label for="title">Tittel</label>
-    <input type="text" id="title" name="title" required>
+    <!-- Skjema som sender data med POST-metoden til ruten /new i app.js -->
+    <form method="POST" action="/new">
+      <!-- Felt for å skrive inn navnet på personen som melder inn saken -->
+      <label for="author_name">Navn (hvem som sender)</label>
+      <input type="text" id="author_name" name="author_name" placeholder="F.eks. Ola Nordmann" required>
 
-    <label for="description">Beskrivelse</label>
-    <textarea id="description" name="description" rows="5"></textarea>
+      <!-- Felt for kort tittel på saken (påkrevd felt) -->
+      <label for="title">Tittel</label>
+      <input type="text" id="title" name="title" placeholder="Kort beskrivelse av problemet" required>
 
-    <button type="submit">Opprett sak</button>
-  </form>
+      <!-- Større tekstfelt for detaljert beskrivelse av problemet -->
+      <label for="description">Beskrivelse</label>
+      <textarea id="description" name="description" rows="5" placeholder="Beskriv hva som skjedde..."></textarea>
 
-  <a class="back" href="/">← Tilbake til listen</a>
+      <!-- Knapp som sender inn skjemaet -->
+      <button type="submit">Opprett sak</button>
+    </form>
+
+    <!-- Lenke for å gå tilbake til saksoversikten uten å lagre -->
+    <a class="back" href="/">← Tilbake til listen</a>
+  </div>
 </body>
 </html>

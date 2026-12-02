@@ -1,59 +1,279 @@
-﻿<!DOCTYPE html>
+﻿<!-- views/index.ejs -->
+<!-- HTML-mal for forsiden som viser alle saker i en myk jadestil (GrønnBank AS) -->
+<!DOCTYPE html>
 <html lang="no">
 <head>
+  <!-- Setter tegnsett til UTF-8 for norske bokstaver (æ, ø, å) -->
   <meta charset="UTF-8">
-  <title>Brukerstøtte - Saker</title>
+  <!-- Tittel i nettleserfanen -->
+  <title>GrønnBank Brukerstøtte - Saker</title>
+  <!-- Myk grønn jadestil med rolige farger og lette overgangseffekter -->
   <style>
-    body { font-family: Arial, sans-serif; margin: 20px; background: #f9f9f9; }
-    h1 { color: #222; }
-    table { border-collapse: collapse; width: 100%; background: #fff; }
-    th, td { border: 1px solid #ccc; padding: 8px; text-align: left; }
-    th { background: #eee; }
-    .status-Ny { color: #0055cc; font-weight: bold; }
-    .status-Under-arbeid { color: #cc7700; font-weight: bold; }
-    .status-Lukket { color: #228822; font-weight: bold; }
-    .actions a, .actions button { margin-right: 6px; }
-    .new-link { display: inline-block; margin-bottom: 12px; padding: 8px 12px;
-                background: #0055cc; color: #fff; text-decoration: none; border-radius: 4px; }
-    .new-link:hover { background: #003f99; }
+    /* Definerer gjenbrukbare jadefarger for hele siden */
+    :root {
+      --jade-bg: #f2f7f5;          /* Svært lys og rolig jadebakgrunn */
+      --jade-surface: #ffffff;     /* Hvit overflate på kort og tabell */
+      --jade-soft: #e4f1ec;        /* Myk pastellgrønn for tabellhode */
+      --jade-border: #cde0d8;      /* Diskret grønnaktig kantlinje */
+      --jade-primary: #2e7d67;     /* Dyp og behagelig jadegrønn for knapper */
+      --jade-hover: #236351;       /* Mørkere jade ved musepeker */
+      --jade-text: #1f332c;        /* Mørk skoggrønn tekstfarge */
+      --jade-muted: #5c756c;       /* Dempet grønngrå tekst for datoer */
+    }
+
+    /* Grunnoppsett for siden */
+    body {
+      font-family: "Segoe UI", Arial, sans-serif;
+      margin: 0;
+      padding: 28px;
+      background: linear-gradient(180deg, #eef6f3 0%, #f7faf9 100%);
+      color: var(--jade-text);
+    }
+
+    /* Sentrerer innholdet og gir en ryddig ramme */
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+    }
+
+    /* Toppdel med tittel og knapp ved siden av hverandre */
+    .header-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    /* Stil på hovedoverskriften */
+    h1 {
+      margin: 0;
+      font-size: 26px;
+      color: var(--jade-text);
+      letter-spacing: -0.3px;
+    }
+
+    /* Liten undertittel under overskriften */
+    .subtitle {
+      margin: 4px 0 0 0;
+      font-size: 14px;
+      color: var(--jade-muted);
+    }
+
+    /* Myk jadeknapp for "+ Ny sak" med løfteeffekt ved hover */
+    .new-link {
+      display: inline-block;
+      padding: 10px 16px;
+      background: var(--jade-primary);
+      color: #fff;
+      text-decoration: none;
+      border-radius: 10px;
+      font-weight: 600;
+      box-shadow: 0 4px 10px rgba(46, 125, 103, 0.2);
+      transition: background 0.2s ease, transform 0.15s ease, box-shadow 0.2s ease;
+    }
+
+    /* Løfter knappen lett når musepekeren holdes over */
+    .new-link:hover {
+      background: var(--jade-hover);
+      transform: translateY(-1px);
+      box-shadow: 0 6px 14px rgba(46, 125, 103, 0.28);
+    }
+
+    /* Kort rundt tabellen med avrundede hjørner og myk skygge */
+    .table-card {
+      background: var(--jade-surface);
+      border: 1px solid var(--jade-border);
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: 0 8px 24px rgba(31, 51, 44, 0.06);
+    }
+
+    /* Tabelloppsett */
+    table {
+      border-collapse: collapse;
+      width: 100%;
+    }
+
+    /* Luft og skillelinje mellom celler */
+    th, td {
+      padding: 12px 14px;
+      text-align: left;
+      border-bottom: 1px solid #e7f0ec;
+      font-size: 14px;
+    }
+
+    /* Bakgrunn og tekststil på tabelloverskriftene */
+    th {
+      background: var(--jade-soft);
+      color: var(--jade-text);
+      font-weight: 600;
+    }
+
+    /* Myk fargeovergang når musepekeren glir over en rad i tabellen */
+    tbody tr {
+      transition: background-color 0.18s ease;
+    }
+
+    tbody tr:hover {
+      background-color: #f4faf7;
+    }
+
+    /* Fjerner nederste kantlinje på siste rad i tabellen */
+    tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    /* Felles kapselstil (badge) for status */
+    .status-badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    /* Blågrønn kapsel for status 'Ny' */
+    .status-Ny {
+      background: #e0f2fe;
+      color: #0369a1;
+    }
+
+    /* Varm ravfarget kapsel for status 'Under arbeid' */
+    .status-Under-arbeid {
+      background: #fef3c7;
+      color: #b45309;
+    }
+
+    /* Myk jadegrønn kapsel for status 'Lukket' */
+    .status-Lukket {
+      background: #dcfce7;
+      color: #15803d;
+    }
+
+    /* Dempet skrift for dato-kolonnene */
+    .date-cell {
+      color: var(--jade-muted);
+      font-size: 13px;
+      white-space: nowrap;
+    }
+
+    /* Stil på lenken "Rediger" */
+    .edit-link {
+      display: inline-block;
+      padding: 5px 10px;
+      border-radius: 8px;
+      background: #edf5f2;
+      color: var(--jade-primary);
+      text-decoration: none;
+      font-weight: 600;
+      margin-right: 6px;
+      transition: background 0.18s ease, color 0.18s ease;
+    }
+
+    .edit-link:hover {
+      background: #d8ebe3;
+      color: var(--jade-hover);
+    }
+
+    /* Stil på hurtigknappen "Lukk" */
+    .close-btn {
+      padding: 5px 10px;
+      border: 1px solid #b7d4c8;
+      border-radius: 8px;
+      background: #ffffff;
+      color: var(--jade-text);
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.18s ease, border-color 0.18s ease;
+    }
+
+    .close-btn:hover {
+      background: #e4f1ec;
+      border-color: var(--jade-primary);
+    }
+
+    /* Melding hvis ingen saker finnes ennå */
+    .empty-box {
+      background: var(--jade-surface);
+      border: 1px solid var(--jade-border);
+      border-radius: 14px;
+      padding: 24px;
+      color: var(--jade-muted);
+    }
   </style>
 </head>
 <body>
-  <h1>Saker</h1>
-  <a class="new-link" href="/new">+ Ny sak</a>
+  <div class="container">
+    <!-- Topplinje med tittel og knapp for ny sak -->
+    <div class="header-bar">
+      <div>
+        <h1>GrønnBank — Brukerstøtte</h1>
+        <p class="subtitle">Oversikt over innmeldte saker og status</p>
+      </div>
+      <!-- Knapp/lenke som åpner skjemaet for å opprette en ny sak -->
+      <a class="new-link" href="/new">+ Ny sak</a>
+    </div>
 
-  <% if (saker.length === 0) { %>
-    <p>Ingen saker registrert ennå.</p>
-  <% } else { %>
-    <table>
-      <thead>
-        <tr>
-          <th>ID</th>
-          <th>Tittel</th>
-          <th>Status</th>
-          <th>Opprettet</th>
-          <th>Handling</th>
-        </tr>
-      </thead>
-      <tbody>
-        <% saker.forEach(sak => { %>
-          <tr>
-            <td><%= sak.id %></td>
-            <td><%= sak.title %></td>
-            <td class="status-<%= sak.status.replace(' ', '-') %>"><%= sak.status %></td>
-            <td><%= sak.created_at %></td>
-            <td class="actions">
-              <a href="/edit/<%= sak.id %>">Rediger</a>
-              <% if (sak.status !== 'Lukket') { %>
-                <form method="POST" action="/close/<%= sak.id %>" style="display:inline;">
-                  <button type="submit">Lukk</button>
-                </form>
-              <% } %>
-            </td>
-          </tr>
-        <% }); %>
-      </tbody>
-    </table>
-  <% } %>
+    <!-- Sjekker om listen over saker er tom -->
+    <% if (saker.length === 0) { %>
+      <div class="empty-box">Ingen saker registrert ennå. Klikk på «+ Ny sak» for å opprette den første.</div>
+    <% } else { %>
+      <!-- Kort som rammer inn tabellen -->
+      <div class="table-card">
+        <table>
+          <thead>
+            <!-- Kolonneoverskrifter i tabellen -->
+            <tr>
+              <th>ID</th>
+              <th>Av</th>
+              <th>Tittel</th>
+              <th>Status</th>
+              <th>Opprettet</th>
+              <th>Lukket</th>
+              <th>Handling</th>
+            </tr>
+          </thead>
+          <tbody>
+            <!-- Går gjennom hver enkelt sak i listen og lager en rad i tabellen -->
+            <% saker.forEach(sak => { %>
+              <tr>
+                <!-- Viser sakens ID-nummer -->
+                <td>#<%= sak.id %></td>
+                <!-- Viser navnet på personen som opprettet saken -->
+                <td><%= sak.author_name || 'Ukjent' %></td>
+                <!-- Viser sakens tittel -->
+                <td><strong><%= sak.title %></strong></td>
+                <!-- Viser status som en farget kapsel -->
+                <td>
+                  <span class="status-badge status-<%= sak.status.replace(' ', '-') %>">
+                    <%= sak.status %>
+                  </span>
+                </td>
+                <!-- Viser dato og klokkeslett da saken ble opprettet -->
+                <td class="date-cell"><%= formatDato(sak.created_at) %></td>
+                <!-- Viser dato og klokkeslett da saken ble lukket (eller strek hvis den er åpen) -->
+                <td class="date-cell"><%= formatDato(sak.closed_at) %></td>
+                <!-- Kolonne med lenke for redigering og knapp for lukking -->
+                <td>
+                  <!-- Lenke til redigeringssiden for denne saken -->
+                  <a class="edit-link" href="/edit/<%= sak.id %>">Rediger</a>
+
+                  <!-- Viser "Lukk"-knappen bare hvis saken ikke allerede er lukket -->
+                  <% if (sak.status !== 'Lukket') { %>
+                    <!-- Lite skjema som sender POST-forespørsel til /close/:id -->
+                    <form method="POST" action="/close/<%= sak.id %>" style="display:inline;">
+                      <button class="close-btn" type="submit">Lukk</button>
+                    </form>
+                  <% } %>
+                </td>
+              </tr>
+            <% }); %>
+          </tbody>
+        </table>
+      </div>
+    <% } %>
+  </div>
 </body>
 </html>

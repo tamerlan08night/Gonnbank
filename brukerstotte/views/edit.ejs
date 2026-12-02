@@ -1,39 +1,203 @@
-﻿<!DOCTYPE html>
+﻿<!-- views/edit.ejs -->
+<!-- HTML-mal for å redigere en eksisterende sak i myk jadestil -->
+<!DOCTYPE html>
 <html lang="no">
 <head>
+  <!-- Setter tegnsett til UTF-8 for norske tegn -->
   <meta charset="UTF-8">
-  <title>Rediger sak</title>
+  <!-- Tittel i nettleserfanen -->
+  <title>Rediger sak - GrønnBank Brukerstøtte</title>
+  <!-- Myk grønn jadestil for redigeringsskjemaet -->
   <style>
-    body { font-family: Arial, sans-serif; margin: 20px; background: #f9f9f9; }
-    form { background: #fff; padding: 16px; border: 1px solid #ccc; max-width: 500px; }
-    label { display: block; margin-bottom: 8px; font-weight: bold; }
-    input[type="text"], textarea, select { width: 100%; padding: 6px; box-sizing: border-box; }
-    button { padding: 8px 16px; background: #0055cc; color: #fff; border: none;
-             border-radius: 4px; cursor: pointer; }
-    button:hover { background: #003f99; }
-    .back { display: inline-block; margin-top: 12px; }
+    :root {
+      --jade-surface: #ffffff;
+      --jade-soft: #e4f1ec;
+      --jade-border: #cde0d8;
+      --jade-primary: #2e7d67;
+      --jade-hover: #236351;
+      --jade-text: #1f332c;
+      --jade-muted: #5c756c;
+    }
+
+    /* Bakgrunn og skrifttype */
+    body {
+      font-family: "Segoe UI", Arial, sans-serif;
+      margin: 0;
+      padding: 28px;
+      background: linear-gradient(180deg, #eef6f3 0%, #f7faf9 100%);
+      color: var(--jade-text);
+    }
+
+    /* Sentrerer innholdet */
+    .wrapper {
+      max-width: 540px;
+      margin: 0 auto;
+    }
+
+    /* Overskrift */
+    h1 {
+      margin: 0 0 14px 0;
+      font-size: 24px;
+    }
+
+    /* Infoboks som viser når saken ble opprettet og eventuelt lukket */
+    .meta-box {
+      background: var(--jade-soft);
+      border: 1px solid var(--jade-border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 16px;
+      font-size: 13px;
+      color: var(--jade-text);
+      line-height: 1.6;
+    }
+
+    /* Hvit kortboks rundt skjemaet */
+    form {
+      background: var(--jade-surface);
+      padding: 22px;
+      border: 1px solid var(--jade-border);
+      border-radius: 14px;
+      box-shadow: 0 8px 24px rgba(31, 51, 44, 0.06);
+    }
+
+    /* Ledetekster over feltene */
+    label {
+      display: block;
+      margin-top: 14px;
+      margin-bottom: 6px;
+      font-weight: 600;
+      font-size: 14px;
+    }
+
+    /* Fjerner toppmarg på første ledetekst */
+    label:first-child {
+      margin-top: 0;
+    }
+
+    /* Stil på tekstfelt, tekstområde og nedtrekksmeny */
+    input[type="text"], textarea, select {
+      width: 100%;
+      padding: 10px 12px;
+      box-sizing: border-box;
+      border: 1px solid var(--jade-border);
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 14px;
+      color: var(--jade-text);
+      background: #fbfdfc;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+    }
+
+    /* Fokus-glød på aktive felt */
+    input[type="text"]:focus, textarea:focus, select:focus {
+      outline: none;
+      border-color: var(--jade-primary);
+      background: #ffffff;
+      box-shadow: 0 0 0 3px rgba(46, 125, 103, 0.16);
+    }
+
+    /* Låste felt (disabled) får dempet bakgrunn og sperret markør */
+    input[disabled], textarea[disabled] {
+      background: #edf2f0;
+      color: var(--jade-muted);
+      cursor: not-allowed;
+    }
+
+    /* Varselboks som vises når en sak er lukket og tekstfeltene er låst */
+    .locked-note {
+      margin: 12px 0;
+      padding: 10px 12px;
+      background: #fef6e7;
+      border: 1px solid #f3d59b;
+      border-left: 4px solid #d97706;
+      border-radius: 8px;
+      font-size: 13px;
+      color: #78350f;
+    }
+
+    /* Lagre-knapp i jadegrønt */
+    button {
+      margin-top: 18px;
+      padding: 10px 18px;
+      background: var(--jade-primary);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 14px;
+      cursor: pointer;
+      box-shadow: 0 4px 10px rgba(46, 125, 103, 0.2);
+      transition: background 0.2s ease, transform 0.15s ease;
+    }
+
+    button:hover {
+      background: var(--jade-hover);
+      transform: translateY(-1px);
+    }
+
+    /* Tilbake-lenke */
+    .back {
+      display: inline-block;
+      margin-top: 14px;
+      color: var(--jade-primary);
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 14px;
+    }
+
+    .back:hover {
+      text-decoration: underline;
+    }
   </style>
 </head>
 <body>
-  <h1>Rediger sak #<%= sak.id %></h1>
+  <div class="wrapper">
+    <!-- Lager en EJS-variabel som er true hvis saken har status 'Lukket' -->
+    <% const isClosed = sak.status === 'Lukket'; %>
 
-  <form method="POST" action="/edit/<%= sak.id %>">
-    <label for="title">Tittel</label>
-    <input type="text" id="title" name="title" value="<%= sak.title %>" required>
+    <!-- Overskrift som viser sakens unike ID-nummer -->
+    <h1>Rediger sak #<%= sak.id %></h1>
 
-    <label for="description">Beskrivelse</label>
-    <textarea id="description" name="description" rows="5"><%= sak.description %></textarea>
+    <!-- Viser tidspunkt for når saken ble opprettet og eventuelt lukket -->
+    <div class="meta-box">
+      <div><strong>Opprettet av:</strong> <%= sak.author_name || 'Ukjent' %></div>
+      <div><strong>Opprettet dato:</strong> <%= formatDato(sak.created_at) %></div>
+      <div><strong>Lukket dato:</strong> <%= formatDato(sak.closed_at) %></div>
+    </div>
 
-    <label for="status">Status</label>
-    <select id="status" name="status">
-      <option value="Ny" <%= sak.status === 'Ny' ? 'selected' : '' %>>Ny</option>
-      <option value="Under arbeid" <%= sak.status === 'Under arbeid' ? 'selected' : '' %>>Under arbeid</option>
-      <option value="Lukket" <%= sak.status === 'Lukket' ? 'selected' : '' %>>Lukket</option>
-    </select>
+    <!-- Skjema som sender endringene til POST /edit/:id -->
+    <form method="POST" action="/edit/<%= sak.id %>">
+      <!-- Viser en tydelig beskjed hvis saken er lukket -->
+      <% if (isClosed) { %>
+        <div class="locked-note">
+          Saken er lukket — tittel og beskrivelse kan ikke endres lenger.
+        </div>
+      <% } %>
 
-    <button type="submit">Lagre endringer</button>
-  </form>
+      <!-- Felt for tittel: låses (disabled) hvis saken er lukket -->
+      <label for="title">Tittel</label>
+      <input type="text" id="title" name="title" value="<%= sak.title %>" <%= isClosed ? 'disabled' : 'required' %>>
 
-  <a class="back" href="/">← Tilbake til listen</a>
+      <!-- Felt for beskrivelse: låses (disabled) hvis saken er lukket -->
+      <label for="description">Beskrivelse</label>
+      <textarea id="description" name="description" rows="5" <%= isClosed ? 'disabled' : '' %>><%= sak.description %></textarea>
+
+      <!-- Nedtrekksmeny for å velge status på saken -->
+      <label for="status">Status</label>
+      <select id="status" name="status">
+        <!-- Forhåndsvelger det alternativet som passer med sakens nåværende status -->
+        <option value="Ny" <%= sak.status === 'Ny' ? 'selected' : '' %>>Ny</option>
+        <option value="Under arbeid" <%= sak.status === 'Under arbeid' ? 'selected' : '' %>>Under arbeid</option>
+        <option value="Lukket" <%= sak.status === 'Lukket' ? 'selected' : '' %>>Lukket</option>
+      </select>
+
+      <!-- Knapp for å lagre endringene -->
+      <button type="submit">Lagre endringer</button>
+    </form>
+
+    <!-- Lenke tilbake til forsiden -->
+    <a class="back" href="/">← Tilbake til listen</a>
+  </div>
 </body>
 </html>
