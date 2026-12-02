@@ -1,5 +1,5 @@
 ﻿<!-- views/edit.ejs -->
-<!-- HTML-mal for å redigere en eksisterende sak i myk jadestil -->
+<!-- HTML-mal for å vise eller redigere en sak i myk jadestil -->
 <!DOCTYPE html>
 <html lang="no">
 <head>
@@ -40,7 +40,7 @@
       font-size: 24px;
     }
 
-    /* Infoboks som viser når saken ble opprettet og eventuelt lukket */
+    /* Infoboks som viser forfatter og datoer for saken */
     .meta-box {
       background: var(--jade-soft);
       border: 1px solid var(--jade-border);
@@ -98,15 +98,15 @@
     }
 
     /* Låste felt (disabled) får dempet bakgrunn og sperret markør */
-    input[disabled], textarea[disabled] {
+    input[disabled], textarea[disabled], select[disabled] {
       background: #edf2f0;
       color: var(--jade-muted);
       cursor: not-allowed;
     }
 
-    /* Varselboks som vises når en sak er lukket og tekstfeltene er låst */
+    /* Varselboks som vises når en sak er endelig lukket */
     .locked-note {
-      margin: 12px 0;
+      margin: 0 0 12px 0;
       padding: 10px 12px;
       background: #fef6e7;
       border: 1px solid #f3d59b;
@@ -157,9 +157,9 @@
     <% const isClosed = sak.status === 'Lukket'; %>
 
     <!-- Overskrift som viser sakens unike ID-nummer -->
-    <h1>Rediger sak #<%= sak.id %></h1>
+    <h1><%= isClosed ? 'Vis sak' : 'Rediger sak' %> #<%= sak.id %></h1>
 
-    <!-- Viser tidspunkt for når saken ble opprettet og eventuelt lukket -->
+    <!-- Viser hvem som opprettet saken, samt datoer for opprettelse og eventuell lukking -->
     <div class="meta-box">
       <div><strong>Opprettet av:</strong> <%= sak.author_name || 'Ukjent' %></div>
       <div><strong>Opprettet dato:</strong> <%= formatDato(sak.created_at) %></div>
@@ -168,10 +168,10 @@
 
     <!-- Skjema som sender endringene til POST /edit/:id -->
     <form method="POST" action="/edit/<%= sak.id %>">
-      <!-- Viser en tydelig beskjed hvis saken er lukket -->
+      <!-- Viser en tydelig beskjed når saken er endelig lukket -->
       <% if (isClosed) { %>
         <div class="locked-note">
-          Saken er lukket — tittel og beskrivelse kan ikke endres lenger.
+          Denne saken er endelig lukket og kan ikke redigeres eller åpnes igjen.
         </div>
       <% } %>
 
@@ -183,17 +183,18 @@
       <label for="description">Beskrivelse</label>
       <textarea id="description" name="description" rows="5" <%= isClosed ? 'disabled' : '' %>><%= sak.description %></textarea>
 
-      <!-- Nedtrekksmeny for å velge status på saken -->
+      <!-- Nedtrekksmeny for status: låses (disabled) når saken er lukket -->
       <label for="status">Status</label>
-      <select id="status" name="status">
-        <!-- Forhåndsvelger det alternativet som passer med sakens nåværende status -->
+      <select id="status" name="status" <%= isClosed ? 'disabled' : '' %>>
         <option value="Ny" <%= sak.status === 'Ny' ? 'selected' : '' %>>Ny</option>
         <option value="Under arbeid" <%= sak.status === 'Under arbeid' ? 'selected' : '' %>>Under arbeid</option>
         <option value="Lukket" <%= sak.status === 'Lukket' ? 'selected' : '' %>>Lukket</option>
       </select>
 
-      <!-- Knapp for å lagre endringene -->
-      <button type="submit">Lagre endringer</button>
+      <!-- Viser lagre-knappen bare så lenge saken ikke er lukket -->
+      <% if (!isClosed) { %>
+        <button type="submit">Lagre endringer</button>
+      <% } %>
     </form>
 
     <!-- Lenke tilbake til forsiden -->

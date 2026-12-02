@@ -126,18 +126,18 @@
 
     <!-- Skjema som sender data med POST-metoden til ruten /new i app.js -->
     <form method="POST" action="/new">
-      <!-- Felt for å skrive inn navnet på personen som melder inn saken -->
-      <label for="author_name">Navn (hvem som sender)</label>
-      <input type="text" id="author_name" name="author_name" placeholder="F.eks. Ola Nordmann" required>
-
+      <!-- Viser hvem som oppretter saken basert på innlogget konto -->
+      <label for="author_preview">Innsender (fra konto)</label>
+      <input type="text" id="author_preview" value="<%= currentUser ? currentUser.username : 'Ukjent' %>" disabled>
+    
       <!-- Felt for kort tittel på saken (påkrevd felt) -->
       <label for="title">Tittel</label>
       <input type="text" id="title" name="title" placeholder="Kort beskrivelse av problemet" required>
-
+    
       <!-- Større tekstfelt for detaljert beskrivelse av problemet -->
       <label for="description">Beskrivelse</label>
       <textarea id="description" name="description" rows="5" placeholder="Beskriv hva som skjedde..."></textarea>
-
+    
       <!-- Knapp som sender inn skjemaet -->
       <button type="submit">Opprett sak</button>
     </form>
