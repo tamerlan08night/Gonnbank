@@ -1,0 +1,169 @@
+<!-- views/register.ejs -->
+<!-- Registreringsside for nye vanlige brukere -->
+<!DOCTYPE html>
+<html lang="no">
+<head>
+  <!-- Tegnsett UTF-8 -->
+  <meta charset="UTF-8">
+  <!-- Sidetittel -->
+  <title>Registrer bruker - GrønnBank Brukerstøtte</title>
+  <!-- Jadestil -->
+  <style>
+    :root {
+      --jade-surface: #ffffff;
+      --jade-border: #cde0d8;
+      --jade-primary: #2e7d67;
+      --jade-hover: #236351;
+      --jade-text: #1f332c;
+      --jade-muted: #5c756c;
+    }
+
+    body {
+      font-family: "Segoe UI", Arial, sans-serif;
+      margin: 0;
+      padding: 28px;
+      background: linear-gradient(180deg, #eef6f3 0%, #f7faf9 100%);
+      color: var(--jade-text);
+    }
+
+    .wrapper {
+      max-width: 420px;
+      margin: 40px auto 0 auto;
+    }
+
+    h1 {
+      margin: 0 0 6px 0;
+      font-size: 24px;
+    }
+
+    .subtitle {
+      margin: 0 0 18px 0;
+      font-size: 14px;
+      color: var(--jade-muted);
+    }
+
+    form {
+      background: var(--jade-surface);
+      padding: 22px;
+      border: 1px solid var(--jade-border);
+      border-radius: 14px;
+      box-shadow: 0 8px 24px rgba(31, 51, 44, 0.06);
+    }
+
+    label {
+      display: block;
+      margin-top: 14px;
+      margin-bottom: 6px;
+      font-weight: 600;
+      font-size: 14px;
+    }
+
+    label:first-of-type {
+      margin-top: 0;
+    }
+
+    input[type="text"], input[type="password"] {
+      width: 100%;
+      padding: 10px 12px;
+      box-sizing: border-box;
+      border: 1px solid var(--jade-border);
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 14px;
+      color: var(--jade-text);
+      background: #fbfdfc;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    input[type="text"]:focus, input[type="password"]:focus {
+      outline: none;
+      border-color: var(--jade-primary);
+      background: #ffffff;
+      box-shadow: 0 0 0 3px rgba(46, 125, 103, 0.16);
+    }
+
+    .error-box {
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      border-left: 4px solid #dc2626;
+      color: #991b1b;
+      padding: 10px 12px;
+      border-radius: 8px;
+      margin-bottom: 14px;
+      font-size: 13px;
+    }
+
+    button {
+      margin-top: 18px;
+      width: 100%;
+      padding: 10px 16px;
+      background: var(--jade-primary);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 14px;
+      cursor: pointer;
+      box-shadow: 0 4px 10px rgba(46, 125, 103, 0.2);
+      transition: background 0.2s ease, transform 0.15s ease;
+    }
+
+    button:hover {
+      background: var(--jade-hover);
+      transform: translateY(-1px);
+    }
+
+    .footer-link {
+      margin-top: 16px;
+      text-align: center;
+      font-size: 14px;
+      color: var(--jade-muted);
+    }
+
+    .footer-link a {
+      color: var(--jade-primary);
+      font-weight: 600;
+      text-decoration: none;
+    }
+
+    .footer-link a:hover {
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrapper">
+    <!-- Overskrift -->
+    <h1>Opprett brukerkonto</h1>
+    <p class="subtitle">Registrer en vanlig bruker for å sende inn saker</p>
+
+    <!-- Registreringsskjema -->
+    <form method="POST" action="/register">
+      <!-- Viser feilmelding ved valideringsfeil -->
+      <% if (error) { %>
+        <div class="error-box"><%= error %></div>
+      <% } %>
+
+      <!-- Felt for ønsket brukernavn -->
+      <label for="username">Brukernavn</label>
+      <input type="text" id="username" name="username" required autofocus>
+
+      <!-- Felt for passord -->
+      <label for="password">Passord</label>
+      <input type="password" id="password" name="password" required>
+
+      <!-- Felt for bekreftelse av passord -->
+      <label for="confirmPassword">Gjenta passord</label>
+      <input type="password" id="confirmPassword" name="confirmPassword" required>
+
+      <!-- Knapp for å opprette konto -->
+      <button type="submit">Registrer</button>
+    </form>
+
+    <!-- Lenke tilbake til innlogging -->
+    <div class="footer-link">
+      Har du allerede konto? <a href="/login">Logg inn her</a>
+    </div>
+  </div>
+</body>
+</html>
