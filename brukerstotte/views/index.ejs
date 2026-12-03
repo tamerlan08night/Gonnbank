@@ -36,7 +36,7 @@
       margin: 0 auto;
     }
 
-    /* Toppdel med tittel og knapp ved siden av hverandre */
+    /* Toppdel med tittel, brukerinfo og knapper ved siden av hverandre */
     .header-bar {
       display: flex;
       justify-content: space-between;
@@ -59,6 +59,56 @@
       margin: 4px 0 0 0;
       font-size: 14px;
       color: var(--jade-muted);
+    }
+
+    /* Høyre del av topplinjen med aktiv profil og handlingsknapper */
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    /* Boks som viser hvem som er innlogget og hvilken rolle brukeren har */
+    .user-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 12px;
+      background: var(--jade-surface);
+      border: 1px solid var(--jade-border);
+      border-radius: 10px;
+      font-size: 13px;
+      color: var(--jade-text);
+    }
+
+    /* Liten rollemerkelapp inne i brukerboksen */
+    .role-tag {
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--jade-soft);
+      color: var(--jade-primary);
+      font-weight: 700;
+      font-size: 11px;
+    }
+
+    /* Knapp for å logge ut av gjeldende profil */
+    .logout-btn {
+      padding: 9px 14px;
+      border: 1px solid #b7d4c8;
+      border-radius: 10px;
+      background: var(--jade-surface);
+      color: var(--jade-text);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.18s ease, border-color 0.18s ease;
+    }
+
+    .logout-btn:hover {
+      background: #e4f1ec;
+      border-color: var(--jade-primary);
     }
 
     /* Verktøylinje for filtrering, sortering og søk */
@@ -327,14 +377,28 @@
 </head>
 <body>
   <div class="container">
-    <!-- Topplinje med tittel og knapp for ny sak -->
+    <!-- Topplinje med tittel, aktiv profil, utlogging og knapp for ny sak -->
     <div class="header-bar">
       <div>
         <h1>GrønnBank — Brukerstøtte</h1>
         <p class="subtitle">Oversikt over innmeldte saker, prioritet og status</p>
       </div>
-      <!-- Knapp/lenke som åpner skjemaet for å opprette en ny sak -->
-      <a class="new-link" href="/new">+ Ny sak</a>
+
+      <!-- Viser aktiv brukerprofil, utloggingsknapp og "+ Ny sak" -->
+      <div class="header-actions">
+        <% if (currentUser) { %>
+          <div class="user-chip">
+            <span>Profil: <strong><%= currentUser.username %></strong></span>
+            <span class="role-tag"><%= currentUser.role %></span>
+          </div>
+          <!-- Skjema som sender POST til /logout og avslutter sesjonen -->
+          <form method="POST" action="/logout" style="display:inline;">
+            <button class="logout-btn" type="submit">Logg ut</button>
+          </form>
+        <% } %>
+        <!-- Knapp/lenke som åpner skjemaet for å opprette en ny sak -->
+        <a class="new-link" href="/new">+ Ny sak</a>
+      </div>
     </div>
 
     <!-- Verktøylinje for filtrering på prioritet, sortering og søk -->
