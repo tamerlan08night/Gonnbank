@@ -50,7 +50,7 @@ class SqliteSessionStore extends session.Store {
 
         db.run(
             `INSERT INTO sessions (sid, sess, expired) VALUES (?, ?, ?)
-             ON CONFLICT(sid) DO UPDATE SET sess = excluded.sess, expired = excluded.expired`,
+                ON CONFLICT(sid) DO UPDATE SET sess = excluded.sess, expired = excluded.expired`,
             [sid, serialized, expired],
             (err) => {
                 if (callback) callback(err);
@@ -247,15 +247,59 @@ app.post('/logout', (req, res) => {
 
 // ---------------------------------------------------------------
 // Rute: GET /
-// Viser oversikt over alle saker for innlogget bruker.
+// Viser oversikt over saker med støtte for høy-prioritetsfilter,
+// sortering ovenfra og ned etter prioritet og søk på tittel eller forfatter.
 // ---------------------------------------------------------------
 app.get('/', requireLogin, (req, res) => {
-    db.all('SELECT * FROM saker ORDER BY created_at DESC', [], (err, rows) => {
+    const selectedPriority = req.query.priority === 'Høy' ? 'Høy' : 'Alle';
+    const sortByPriorityDesc = req.query.sort === 'priority_desc';
+    const searchQuery = (req.query.q || '').trim();
+
+    const whereClauses = [];
+    const params = [];
+
+    // Filtrerer på høy prioritet hvis brukeren har valgt dette.
+    if (selectedPriority === 'Høy') {
+        whereClauses.push("priority = 'Høy'");
+    }
+
+    // Søker i både sakens tittel og navnet på den som opprettet saken.
+    if (searchQuery !== '') {
+        whereClauses.push('(LOWER(title) LIKE LOWER(?) OR LOWER(author_name) LIKE LOWER(?))');
+        const pattern = `%${searchQuery}%`;
+        params.push(pattern, pattern);
+    }
+
+    const whereSql = whereClauses.length > 0 ? `WHERE ${whereClauses.join(' AND ')}` : '';
+
+    // Sorterer fra høyest til lavest prioritet (Høy -> Middels -> Lav) når sort=priority_desc er aktivt.
+    const orderBySql = sortByPriorityDesc
+        ? "ORDER BY CASE priority WHEN 'Høy' THEN 1 WHEN 'Middels' THEN 2 WHEN 'Lav' THEN 3 ELSE 4 END ASC, created_at DESC"
+        : 'ORDER BY created_at DESC';
+
+    const query = `SELECT * FROM saker ${whereSql} ${orderBySql}`;
+
+    db.all(query, params, (err, rows) => {
         if (err) {
             console.error('Feil ved henting av saker:', err.message);
             return res.status(500).send('Intern serverfeil');
         }
-        res.render('index', { saker: rows });
+
+        // Teller hvor mange saker som har høy prioritet for rask oversikt i verktøylinjen.
+        db.get("SELECT COUNT(*) AS count FROM saker WHERE priority = 'Høy'", [], (countErr, countRow) => {
+            if (countErr) {
+                console.error('Feil ved telling av saker med høy prioritet:', countErr.message);
+                return res.status(500).send('Intern serverfeil');
+            }
+
+            res.render('index', {
+                saker: rows,
+                selectedPriority,
+                sortByPriorityDesc,
+                searchQuery,
+                highPriorityCount: countRow ? countRow.count : 0
+            });
+        });
     });
 });
 
@@ -269,7 +313,8 @@ app.get('/new', requireLogin, (req, res) => {
 
 // ---------------------------------------------------------------
 // Rute: POST /new
-// Lagrer ny sak i databasen med innlogget brukers navn som forfatter.
+// Lagrer ny sak i databasen med innlogget brukers navn som forfatter
+// og standard prioritet 'Middels' (kun admin kan sette høy prioritet).
 // ---------------------------------------------------------------
 app.post('/new', requireLogin, (req, res) => {
     const { title, description } = req.body;
@@ -281,9 +326,12 @@ app.post('/new', requireLogin, (req, res) => {
     // Bruker navnet til den innloggede kontoen som forfatter.
     const author = req.session.user.username;
 
+    // Vanlige brukere får automatisk 'Middels' ved opprettelse.
+    const defaultPriority = 'Middels';
+
     db.run(
-        'INSERT INTO saker (author_name, title, description, status) VALUES (?, ?, ?, ?)',
-        [author, title.trim(), description || '', 'Ny'],
+        'INSERT INTO saker (author_name, title, description, status, priority) VALUES (?, ?, ?, ?, ?)',
+        [author, title.trim(), description || '', 'Ny', defaultPriority],
         (err) => {
             if (err) {
                 console.error('Feil ved lagring av ny sak:', err.message);
@@ -316,10 +364,12 @@ app.get('/edit/:id', requireLogin, (req, res) => {
 // ---------------------------------------------------------------
 // Rute: POST /edit/:id
 // Oppdaterer en åpen sak. Lukkede saker ('Lukket') kan ikke endres.
+// Kun 'admin' har lov til å endre prioritet på saken.
 // ---------------------------------------------------------------
 app.post('/edit/:id', requireLogin, (req, res) => {
     const id = req.params.id;
-    const { title, description, status } = req.body;
+    const { title, description, status, priority } = req.body;
+    const isAdmin = req.session.user && req.session.user.role === 'admin';
 
     db.get('SELECT * FROM saker WHERE id = ?', [id], (err, existing) => {
         if (err) {
@@ -342,10 +392,16 @@ app.post('/edit/:id', requireLogin, (req, res) => {
         const allowedStatuses = ['Ny', 'Under arbeid', 'Lukket'];
         const nextStatus = allowedStatuses.includes(status) ? status : existing.status;
 
+        // Kun administrator kan endre prioritet; vanlige brukere beholder eksisterende prioritet.
+        const allowedPriorities = ['Lav', 'Middels', 'Høy'];
+        const nextPriority = isAdmin && allowedPriorities.includes(priority)
+            ? priority
+            : (existing.priority || 'Middels');
+
         if (nextStatus === 'Lukket') {
             db.run(
-                'UPDATE saker SET title = ?, description = ?, status = ?, closed_at = CURRENT_TIMESTAMP WHERE id = ?',
-                [title.trim(), description || '', nextStatus, id],
+                'UPDATE saker SET title = ?, description = ?, status = ?, priority = ?, closed_at = CURRENT_TIMESTAMP WHERE id = ?',
+                [title.trim(), description || '', nextStatus, nextPriority, id],
                 (updateErr) => {
                     if (updateErr) {
                         console.error('Feil ved lukking av sak:', updateErr.message);
@@ -356,8 +412,8 @@ app.post('/edit/:id', requireLogin, (req, res) => {
             );
         } else {
             db.run(
-                'UPDATE saker SET title = ?, description = ?, status = ? WHERE id = ?',
-                [title.trim(), description || '', nextStatus, id],
+                'UPDATE saker SET title = ?, description = ?, status = ?, priority = ? WHERE id = ?',
+                [title.trim(), description || '', nextStatus, nextPriority, id],
                 (updateErr) => {
                     if (updateErr) {
                         console.error('Feil ved oppdatering av sak:', updateErr.message);

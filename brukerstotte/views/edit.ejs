@@ -104,6 +104,13 @@
       cursor: not-allowed;
     }
 
+    /* Hjelpetekst under felt som krever admin-rettigheter */
+    .hint-note {
+      margin-top: 5px;
+      font-size: 12px;
+      color: var(--jade-muted);
+    }
+
     /* Varselboks som vises når en sak er endelig lukket */
     .locked-note {
       margin: 0 0 12px 0;
@@ -156,6 +163,12 @@
     <!-- Lager en EJS-variabel som er true hvis saken har status 'Lukket' -->
     <% const isClosed = sak.status === 'Lukket'; %>
 
+    <!-- Sjekker om innlogget bruker er administrator -->
+    <% const isAdmin = currentUser && currentUser.role === 'admin'; %>
+
+    <!-- Henter gjeldende prioritet med 'Middels' som fallback -->
+    <% const currentPrio = sak.priority || 'Middels'; %>
+
     <!-- Overskrift som viser sakens unike ID-nummer -->
     <h1><%= isClosed ? 'Vis sak' : 'Rediger sak' %> #<%= sak.id %></h1>
 
@@ -182,6 +195,17 @@
       <!-- Felt for beskrivelse: låses (disabled) hvis saken er lukket -->
       <label for="description">Beskrivelse</label>
       <textarea id="description" name="description" rows="5" <%= isClosed ? 'disabled' : '' %>><%= sak.description %></textarea>
+
+      <!-- Nedtrekksmeny for prioritet: kun 'admin' kan endre prioritet på åpne saker -->
+      <label for="priority">Prioritet</label>
+      <select id="priority" name="priority" <%= (isClosed || !isAdmin) ? 'disabled' : '' %>>
+        <option value="Lav" <%= currentPrio === 'Lav' ? 'selected' : '' %>>Lav</option>
+        <option value="Middels" <%= currentPrio === 'Middels' ? 'selected' : '' %>>Middels</option>
+        <option value="Høy" <%= currentPrio === 'Høy' ? 'selected' : '' %>>Høy</option>
+      </select>
+      <% if (!isAdmin) { %>
+        <div class="hint-note">Kun administrator / brukerstøtte kan endre prioritet.</div>
+      <% } %>
 
       <!-- Nedtrekksmeny for status: låses (disabled) når saken er lukket -->
       <label for="status">Status</label>

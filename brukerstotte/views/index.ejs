@@ -32,7 +32,7 @@
 
     /* Sentrerer innholdet og gir en ryddig ramme */
     .container {
-      max-width: 1120px;
+      max-width: 1180px;
       margin: 0 auto;
     }
 
@@ -41,7 +41,7 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 18px;
+      margin-bottom: 16px;
       flex-wrap: wrap;
       gap: 12px;
     }
@@ -59,6 +59,105 @@
       margin: 4px 0 0 0;
       font-size: 14px;
       color: var(--jade-muted);
+    }
+
+    /* Verktøylinje for filtrering, sortering og søk */
+    .toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    /* Gruppe med filter- og sorteringsknapper */
+    .filter-group {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    /* Stil på filter- og sorteringsknappene */
+    .filter-btn {
+      display: inline-block;
+      padding: 8px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--jade-border);
+      background: var(--jade-surface);
+      color: var(--jade-text);
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 600;
+      transition: all 0.18s ease;
+    }
+
+    .filter-btn:hover {
+      background: var(--jade-soft);
+    }
+
+    /* Aktiv filter- eller sorteringsknapp markeres med jadegrønn bakgrunn */
+    .filter-btn.active {
+      background: var(--jade-primary);
+      color: #ffffff;
+      border-color: var(--jade-primary);
+    }
+
+    /* Søkeskjema for tittel og forfatter */
+    .search-form {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    /* Søkefelt */
+    .search-input {
+      padding: 8px 12px;
+      border: 1px solid var(--jade-border);
+      border-radius: 10px;
+      font-size: 13px;
+      font-family: inherit;
+      color: var(--jade-text);
+      background: var(--jade-surface);
+      min-width: 230px;
+    }
+
+    .search-input:focus {
+      outline: none;
+      border-color: var(--jade-primary);
+      box-shadow: 0 0 0 3px rgba(46, 125, 103, 0.15);
+    }
+
+    /* Søkeknapp */
+    .search-btn {
+      padding: 8px 14px;
+      border: none;
+      border-radius: 10px;
+      background: var(--jade-primary);
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.18s ease;
+    }
+
+    .search-btn:hover {
+      background: var(--jade-hover);
+    }
+
+    /* Lenke for å nullstille søk */
+    .reset-link {
+      font-size: 13px;
+      color: var(--jade-muted);
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    .reset-link:hover {
+      color: var(--jade-text);
+      text-decoration: underline;
     }
 
     /* Myk jadeknapp for "+ Ny sak" med løfteeffekt ved hover */
@@ -125,13 +224,14 @@
       border-bottom: none;
     }
 
-    /* Felles kapselstil (badge) for status */
-    .status-badge {
+    /* Felles kapselstil (badge) for status og prioritet */
+    .status-badge, .priority-badge {
       display: inline-block;
       padding: 4px 10px;
       border-radius: 999px;
       font-size: 12px;
-      font-weight: 600;
+      font-weight: 700;
+      white-space: nowrap;
     }
 
     /* Blågrønn kapsel for status 'Ny' */
@@ -150,6 +250,27 @@
     .status-Lukket {
       background: #dcfce7;
       color: #15803d;
+    }
+
+    /* Tydelig rød kapsel for høy prioritet ('Høy') */
+    .priority-Høy {
+      background: #fee2e2;
+      color: #b91c1c;
+      border: 1px solid #fca5a5;
+    }
+
+    /* Gul/rav kapsel for middels prioritet ('Middels') */
+    .priority-Middels {
+      background: #fef3c7;
+      color: #92400e;
+      border: 1px solid #fcd34d;
+    }
+
+    /* Nøytral kapsel for lav prioritet ('Lav') */
+    .priority-Lav {
+      background: #e2e8f0;
+      color: #334155;
+      border: 1px solid #cbd5e1;
     }
 
     /* Dempet skrift for dato-kolonnene */
@@ -210,15 +331,73 @@
     <div class="header-bar">
       <div>
         <h1>GrønnBank — Brukerstøtte</h1>
-        <p class="subtitle">Oversikt over innmeldte saker og status</p>
+        <p class="subtitle">Oversikt over innmeldte saker, prioritet og status</p>
       </div>
       <!-- Knapp/lenke som åpner skjemaet for å opprette en ny sak -->
       <a class="new-link" href="/new">+ Ny sak</a>
     </div>
 
+    <!-- Verktøylinje for filtrering på prioritet, sortering og søk -->
+    <div class="toolbar">
+      <div class="filter-group">
+        <!-- Viser alle saker -->
+        <a
+          class="filter-btn <%= selectedPriority === 'Alle' && !sortByPriorityDesc ? 'active' : '' %>"
+          href="/?<%= searchQuery ? 'q=' + encodeURIComponent(searchQuery) : '' %>"
+        >
+          Alle saker
+        </a>
+
+        <!-- Filtrerer kun på saker med høy prioritet -->
+        <a
+          class="filter-btn <%= selectedPriority === 'Høy' ? 'active' : '' %>"
+          href="/?priority=Høy<%= sortByPriorityDesc ? '&sort=priority_desc' : '' %><%= searchQuery ? '&q=' + encodeURIComponent(searchQuery) : '' %>"
+        >
+          Høy prioritet (<%= highPriorityCount %>)
+        </a>
+
+        <!-- Sorterer saker ovenfra og ned etter prioritet (Høy -> Middels -> Lav) -->
+        <a
+          class="filter-btn <%= sortByPriorityDesc ? 'active' : '' %>"
+          href="/?<%= selectedPriority === 'Høy' ? 'priority=Høy&' : '' %><%= sortByPriorityDesc ? '' : 'sort=priority_desc' %><%= searchQuery ? (sortByPriorityDesc ? '&' : '&') + 'q=' + encodeURIComponent(searchQuery) : '' %>"
+        >
+          Prioritet: Høy → Lav
+        </a>
+      </div>
+
+      <!-- Søkeskjema for tittel på sak eller navn på den som opprettet saken -->
+      <form class="search-form" method="GET" action="/">
+        <% if (selectedPriority === 'Høy') { %>
+          <input type="hidden" name="priority" value="Høy">
+        <% } %>
+        <% if (sortByPriorityDesc) { %>
+          <input type="hidden" name="sort" value="priority_desc">
+        <% } %>
+        <input
+          class="search-input"
+          type="text"
+          name="q"
+          value="<%= searchQuery %>"
+          placeholder="Søk etter tittel eller opprettet av..."
+        >
+        <button class="search-btn" type="submit">Søk</button>
+        <% if (searchQuery) { %>
+          <a class="reset-link" href="/?<%= selectedPriority === 'Høy' ? 'priority=Høy' : '' %>">Nullstill</a>
+        <% } %>
+      </form>
+    </div>
+
     <!-- Sjekker om listen over saker er tom -->
     <% if (saker.length === 0) { %>
-      <div class="empty-box">Ingen saker registrert ennå. Klikk på «+ Ny sak» for å opprette den første.</div>
+      <div class="empty-box">
+        <% if (searchQuery) { %>
+          Ingen saker funnet for «<%= searchQuery %>».
+        <% } else if (selectedPriority === 'Høy') { %>
+          Ingen saker med høy prioritet registrert akkurat nå.
+        <% } else { %>
+          Ingen saker registrert ennå. Klikk på «+ Ny sak» for å opprette den første.
+        <% } %>
+      </div>
     <% } else { %>
       <!-- Kort som rammer inn tabellen -->
       <div class="table-card">
@@ -229,6 +408,7 @@
               <th>ID</th>
               <th>Av</th>
               <th>Tittel</th>
+              <th>Prioritet</th>
               <th>Status</th>
               <th>Opprettet</th>
               <th>Lukket</th>
@@ -238,6 +418,7 @@
           <tbody>
             <!-- Går gjennom hver enkelt sak i listen og lager en rad i tabellen -->
             <% saker.forEach(sak => { %>
+              <% const prio = sak.priority || 'Middels'; %>
               <tr>
                 <!-- Viser sakens ID-nummer -->
                 <td>#<%= sak.id %></td>
@@ -245,6 +426,12 @@
                 <td><%= sak.author_name || 'Ukjent' %></td>
                 <!-- Viser sakens tittel -->
                 <td><strong><%= sak.title %></strong></td>
+                <!-- Viser sakens prioritet tydelig på hvert kort/rad -->
+                <td>
+                  <span class="priority-badge priority-<%= prio %>">
+                    Prioritet: <%= prio %>
+                  </span>
+                </td>
                 <!-- Viser status som en farget kapsel -->
                 <td>
                   <span class="status-badge status-<%= sak.status.replace(' ', '-') %>">

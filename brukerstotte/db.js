@@ -32,35 +32,36 @@ function hashPassword(password) {
 db.serialize(() => {
     // Tabell for brukerkontoer (én admin-konto og vanlige brukerkontoer).
     db.run(`
-      CREATE TABLE IF NOT EXISTS users (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        username TEXT NOT NULL UNIQUE,
-        password_hash TEXT NOT NULL,
-        role TEXT NOT NULL DEFAULT 'user',
-        created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
-      )
+        CREATE TABLE IF NOT EXISTS users (
+                                             id INTEGER PRIMARY KEY AUTOINCREMENT,
+                                             username TEXT NOT NULL UNIQUE,
+                                             password_hash TEXT NOT NULL,
+                                             role TEXT NOT NULL DEFAULT 'user',
+                                             created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+        )
     `);
 
     // Tabell for lagring av innloggingsøkter i databasen (slik at brukeren ikke logges ut ved omstart).
     db.run(`
-      CREATE TABLE IF NOT EXISTS sessions (
-        sid TEXT PRIMARY KEY,
-        sess TEXT NOT NULL,
-        expired INTEGER NOT NULL
-      )
+        CREATE TABLE IF NOT EXISTS sessions (
+                                                sid TEXT PRIMARY KEY,
+                                                sess TEXT NOT NULL,
+                                                expired INTEGER NOT NULL
+        )
     `);
 
-    // Tabell for saker (tickets) med forfatter, datoer og status.
+    // Tabell for saker (tickets) med forfatter, prioritet, datoer og status.
     db.run(`
-      CREATE TABLE IF NOT EXISTS saker (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        author_name TEXT NOT NULL DEFAULT 'Ukjent',
-        title TEXT NOT NULL,
-        description TEXT,
-        status TEXT NOT NULL DEFAULT 'Ny',
-        created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
-        closed_at TEXT
-      )
+        CREATE TABLE IF NOT EXISTS saker (
+                                             id INTEGER PRIMARY KEY AUTOINCREMENT,
+                                             author_name TEXT NOT NULL DEFAULT 'Ukjent',
+                                             title TEXT NOT NULL,
+                                             description TEXT,
+                                             status TEXT NOT NULL DEFAULT 'Ny',
+                                             priority TEXT NOT NULL DEFAULT 'Middels',
+                                             created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                                             closed_at TEXT
+        )
     `);
 
     // Sikker oppdatering av eksisterende saker-tabell hvis author_name mangler.
@@ -69,6 +70,16 @@ db.serialize(() => {
         (err) => {
             if (err && !err.message.includes('duplicate column name')) {
                 console.error('Kunne ikke legge til author_name:', err.message);
+            }
+        }
+    );
+
+    // Sikker oppdatering av eksisterende saker-tabell hvis priority mangler.
+    db.run(
+        "ALTER TABLE saker ADD COLUMN priority TEXT NOT NULL DEFAULT 'Middels'",
+        (err) => {
+            if (err && !err.message.includes('duplicate column name')) {
+                console.error('Kunne ikke legge til priority:', err.message);
             }
         }
     );
